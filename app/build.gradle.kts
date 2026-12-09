@@ -8,16 +8,20 @@ plugins {
 extensions.configure<ApplicationExtension> {
     namespace = "com.bharathvishal.appmanager"
     buildFeatures.buildConfig = true
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     defaultConfig {
         applicationId = "com.bharathvishal.appmanager"
         vectorDrawables {
             useSupportLibrary = true
         }
-        minSdk = 23
+        minSdk = 24
         targetSdk = 37
-        versionCode = 118
-        versionName = "4.7"
+        versionCode = 119
+        versionName = "4.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures {
