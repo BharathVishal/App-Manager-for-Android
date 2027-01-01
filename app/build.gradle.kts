@@ -20,8 +20,8 @@ extensions.configure<ApplicationExtension> {
         }
         minSdk = 24
         targetSdk = 37
-        versionCode = 119
-        versionName = "4.8"
+        versionCode = 121
+        versionName = "4.9"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures {

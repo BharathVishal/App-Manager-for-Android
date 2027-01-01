@@ -36,7 +36,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -99,6 +98,13 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
     private var selectedOptionTextVal = mutableStateOf(appTypeOptions[0])
     private var numberOfAppsVal = mutableStateOf("0 apps")
 
+    //True while the progress indicator replaces the apps list
+    private var isLoadingVal = mutableStateOf(true)
+
+    @Volatile
+    private var initialLoadFinished = false
+    private var switchAppTypeJob: Job? = null
+
     private var showSnackBarVal = mutableStateOf(false)
     private var snackBarMessageVal = mutableStateOf("-")
 
@@ -146,7 +152,7 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
 
         apkInformationExtractor = ApkInformationExtractor(this)
 
-        getApps(activityContext, false, selectedOptionTextVal.value)
+        getApps(activityContext)
     }
 
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -198,7 +204,7 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
                     .fillMaxWidth()
                     .fillMaxHeight(),
                 colors = CardDefaults.cardColors(),
-                shape = RoundedCornerShape(12.dp)
+                shape = MaterialTheme.shapes.extraLarge
             ) {
                 Column(
                     modifier = Modifier
@@ -214,7 +220,10 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
                     DropDownListAppsType()
                     CountOfAppsComposeView(numberOfAppsVal.value)
                     Spacer(modifier = Modifier.padding(top = 4.dp))
-                    LazyColumnView()
+                    if (isLoadingVal.value)
+                        LoadingIndicatorView()
+                    else
+                        LazyColumnView()
 
                 }//end of column
             }//end of card
@@ -224,9 +233,11 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
 
     @Composable
     fun TextLicenseHeader() {
-        val text1 = "© 2026. "
+        val text1 = "© 2018-2027. "
         val text2 = "Open Source Software"
         val text3 = " licensed with Apache-2.0 license."
+        val linkStart = text1.length
+        val linkEnd = linkStart + text2.length
         val annotatedString = buildAnnotatedString {
             append(text1)
             append(text2)
@@ -234,13 +245,13 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
                 style = SpanStyle(
                     color = Color(0xff63a4ff),
                     textDecoration = TextDecoration.Underline
-                ), start = 8, end = 28
+                ), start = linkStart, end = linkEnd
             )
             addStringAnnotation(
                 tag = "URL",
                 annotation = "https://github.com/BharathVishal/App-Manager-Android",
-                start = 0,
-                end = text2.length
+                start = linkStart,
+                end = linkEnd
             )
             append(text3)
         }
@@ -284,7 +295,7 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
                 onClick = {
                     expandedBoolval.value = !expandedBoolval.value
                 },
-                shape = RoundedCornerShape(10), // = 50% percent
+                shapes = ButtonDefaults.shapes(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
@@ -307,18 +318,8 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
             ) {
                 appTypeOptions.forEach { label ->
                     DropdownMenuItem(onClick = {
-                        selectedOptionTextVal.value = label
                         expandedBoolval.value = false
-
-                        if (label == "User Apps") {
-                            appList.clear()
-                            appList.addAll(userAppList)
-                            numberOfAppsVal.value = "$numberOfUserApps User apps"
-                        } else {
-                            appList.clear()
-                            appList.addAll(systemAppList)
-                            numberOfAppsVal.value = "$numberOfSystemApps System apps"
-                        }
+                        switchAppType(label)
                     },
                         text = { Text(text = label) }
                     )
@@ -331,7 +332,7 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
     fun CountOfAppsComposeView(str: String) {
         OutlinedButton(
             onClick = {},
-            shape = RoundedCornerShape(10),
+            shapes = ButtonDefaults.shapes(),
             border = BorderStroke(0.dp, Color.Transparent),
             modifier = Modifier
                 .fillMaxWidth()
@@ -342,6 +343,16 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
                 str,
                 textAlign = TextAlign.Center
             )
+        }
+    }
+
+    @Composable
+    fun LoadingIndicatorView() {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularWavyProgressIndicator()
         }
     }
 
@@ -392,7 +403,7 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
             elevation = CardDefaults.cardElevation(
                 defaultElevation = 1.dp
             ),
-            shape = RoundedCornerShape(10.dp)
+            shape = MaterialTheme.shapes.largeIncreased
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -414,7 +425,7 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
                     Text(
                         text = appName,
                         modifier = Modifier.fillMaxWidth(),
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 2
                     )
@@ -463,6 +474,7 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
                                     Log.d("Exception", "Exception Handled")
                                 }
                             },
+                            shapes = ButtonDefaults.shapes(),
                             modifier = Modifier
                                 .padding(1.dp)
                                 .wrapContentHeight(),
@@ -487,6 +499,7 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
                                     activityContext.startActivity(intent)
                                 }
                             },
+                            shapes = ButtonDefaults.shapes(),
                             modifier = Modifier
                                 .wrapContentWidth()
                                 .padding(1.dp)
@@ -511,7 +524,35 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
         }
     }
 
-    private fun getApps(context: Context, isCalledOnResume: Boolean, typeOfAppsToShow: String) {
+    private fun switchAppType(label: String) {
+        if (label == selectedOptionTextVal.value) return
+        selectedOptionTextVal.value = label
+
+        //The initial load shows the selected type when it finishes
+        if (!initialLoadFinished) return
+
+        switchAppTypeJob?.cancel()
+        isLoadingVal.value = true
+        switchAppTypeJob = launch {
+            //The lists are already in memory, so keep the indicator up long enough to be seen
+            delay(SWITCH_INDICATOR_MILLIS)
+            showSelectedApps()
+            isLoadingVal.value = false
+        }
+    }
+
+    private fun showSelectedApps() {
+        appList.clear()
+        if (selectedOptionTextVal.value == "User Apps") {
+            appList.addAll(userAppList)
+            numberOfAppsVal.value = "$numberOfUserApps User apps"
+        } else {
+            appList.addAll(systemAppList)
+            numberOfAppsVal.value = "$numberOfSystemApps System apps"
+        }
+    }
+
+    private fun getApps(context: Context) {
         val contextRef: WeakReference<Context> = WeakReference(context)
 
         Log.d("coroutine1","couroutine started"+this.taskId)
@@ -520,8 +561,6 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
             try {
                 val context1 = contextRef.get()
                 appManOb = ApkInformationExtractor(context1!!).appManagerInitValues()
-
-                delay(5000)
 
                 if (appManOb != null) {
                     numberOfUserApps = Constants.STRING_EMPTY + appManOb!!.userAppSize
@@ -548,34 +587,13 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
                 withContext(Dispatchers.Main) {
                     Log.d("coroutine1","couroutine finished")
 
-                    //Runs on OnCreate
-                    if (!isCalledOnResume) {
-                        numberOfAppsVal.value = "$numberOfUserApps User apps"
-
-                        //Always show user apps list ny default oncreate
-                        appList.clear()
-                        appList.addAll(appListAlternate)
-                    }
-
-
-                    //Runs for onResume
-                    if (isCalledOnResume) {
-                        if (typeOfAppsToShow == "User Apps") {
-                            numberOfAppsVal.value = "$numberOfUserApps User apps"
-                            selectedOptionTextVal.value = "User Apps"
-                            appList.clear()
-                            appList.addAll(appListAlternate)
-                        } else {
-                            numberOfAppsVal.value = "$numberOfSystemApps System apps"
-                            selectedOptionTextVal.value = "System Apps"
-                            appList.clear()
-                            appList = SnapshotStateList<AppInfo>()
-                            appList.addAll(systemAppList)
-                        }
-                    }
+                    showSelectedApps()
                 }
             } catch (e: java.lang.Exception) {
                 e.printStackTrace()
+            } finally {
+                initialLoadFinished = true
+                isLoadingVal.value = false
             }
         }
     }
@@ -590,7 +608,7 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
         } else {
             //Refresh and reload the apps
             if (activityContext != null) {
-                getApps(activityContext, true, selectedOptionTextVal.value)
+                getApps(activityContext)
 
                 Log.d("onres1", "Executed on Resume")
                 Log.d("onres1", "selected option val$selectedOptionTextVal")
@@ -604,6 +622,10 @@ class MainActivityCompose : AppCompatActivity(), CoroutineScope by MainScope() {
 
         //Cancels this coroutine score
         cancel()
+    }
+
+    private companion object {
+        const val SWITCH_INDICATOR_MILLIS = 500L
     }
 
     //Preview for jetpack composable view

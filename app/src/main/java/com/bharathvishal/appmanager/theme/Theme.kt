@@ -118,10 +118,11 @@ fun Material3AppTheme(
         }
     }
 
-    MaterialTheme(
+    MaterialExpressiveTheme(
         colorScheme = colorScheme,
+        motionScheme = MotionScheme.expressive(),
+        shapes = Shapes,
         typography = Typography,
-        content = content,
-        shapes = Shapes
+        content = content
     )
 }

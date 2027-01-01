@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
- Copyright 2018-2025 Bharath Vishal G.
+ Copyright 2018-2027 Bharath Vishal G.
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -34,14 +34,14 @@
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <androidx.cardview.widget.CardView xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    <com.google.android.material.card.MaterialCardView xmlns:card_view="http://schemas.android.com/apk/res-auto"
+        style="?attr/materialCardViewFilledStyle"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
        android:orientation="vertical"
-        card_view:cardCornerRadius="12dp"
-        android:id="@+id/cardviewMain"
-        card_view:cardElevation="1dp"
-        card_view:cardMaxElevation="1dp">
+        card_view:cardBackgroundColor="?attr/colorSurfaceVariant"
+        card_view:shapeAppearance="?attr/shapeAppearanceCornerExtraLarge"
+        android:id="@+id/cardviewMain">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -158,6 +158,6 @@
         </LinearLayout>
 
 
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 
 </LinearLayout>

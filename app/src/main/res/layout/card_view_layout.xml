@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
- Copyright 2018-2025 Bharath Vishal G.
+ Copyright 2018-2027 Bharath Vishal G.
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -14,15 +14,17 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:card_view="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/card_viewAppManager"
+    style="?attr/materialCardViewElevatedStyle"
     android:layout_width="match_parent"
     android:layout_height="145dp"
     android:layout_margin="5dp"
-    card_view:cardCornerRadius="10dp"
+    card_view:cardBackgroundColor="?attr/colorSurface"
+    card_view:shapeAppearance="?attr/shapeAppearanceCornerLargeIncreased"
     card_view:cardElevation="1dp"
     card_view:cardMaxElevation="1dp"
     card_view:contentPadding="5dp">
@@ -171,7 +173,7 @@
 
                 <Button
                     android:id="@+id/buttontv_OpenAppBtn"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="?attr/materialButtonOutlinedStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
@@ -189,7 +191,7 @@
 
                 <Button
                     android:id="@+id/buttontv_OpenAppDetailsBtn"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="?attr/materialButtonOutlinedStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentTop="true"
@@ -212,4 +214,4 @@
 
     </RelativeLayout>
 
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>
