@@ -4,7 +4,7 @@
 <img src="Logo/horizontal.png" width=75%>
 </h1>
 
-An app manager for Android written in Kotlin. View app related info, launch or uninstall apps. Fully implemented in Jetpack Compose using Material You dynamic theming and also has a separate implementation with xml.
+An app manager for Android written in Kotlin. View app related info, launch or uninstall apps.  Fully implemented in Jetpack compose using Material Expressive dynamic theming and also has a separate implementation in xml with MDC 3.
 
 &nbsp;
 ### Usage:
@@ -49,7 +49,8 @@ Min SDK : 24  | Target SDK : 37 | Gradle : 9.6.0  | Kotlin | Jetpack Compose
 
 
 ### Android Studio Version : 
-Android Studio Rabbit 3 | 2026.2.3
+Android Studio Rabbit 3 | 2026.2.3 Patch 1
+
 
 &nbsp;
 
