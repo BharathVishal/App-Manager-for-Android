@@ -21,7 +21,7 @@ An app manager for Android written in Kotlin. View app related info, launch or u
 - View app installed date
 - View app updated date
 - Launch app 
-- Material Expressive design with dynamic theming.
+- Material 3 Expressive UI with dynamic theming.
 
 
 &nbsp;
